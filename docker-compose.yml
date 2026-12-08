@@ -1,0 +1,36 @@
+
+services:
+
+  # Backend application container
+  backend:
+    build:
+      context: ./application
+      dockerfile: Dockerfile
+
+    container_name: self-healing-backend
+
+    ports:
+      - "5000:5000"
+
+    restart: unless-stopped
+
+  # MongoDB database container
+  mongodb:
+    image: mongo:7.0
+
+    container_name: self-healing-mongodb
+
+    # Read database credentials from the root .env file
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_USER}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD}
+
+    # Persist database files outside the container
+    volumes:
+      - mongodb_data:/data/db
+
+    restart: unless-stopped
+
+# Define a named volume for persistent database storage
+volumes:
+  mongodb_data:
